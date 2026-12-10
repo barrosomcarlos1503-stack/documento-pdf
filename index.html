@@ -21,6 +21,15 @@ button:disabled{opacity:.6;cursor:wait}
 button:focus-visible{outline:3px solid #8b9dc5;outline-offset:3px}
 #message{margin:18px 0 0;text-align:center;font-size:15px;line-height:1.55}
 .small{font-size:12px;color:#69645d;text-align:center;margin-top:16px}
+.phone-box{margin-top:20px;padding:16px;background:#f7f5f0;border:1px solid #e7e2d9;border-radius:12px}
+.phone-box label{display:block;font-size:14px;font-weight:600;margin:12px 0 7px}
+.phone-entry{display:flex;align-items:center;gap:8px}
+.prefix{font-weight:700;color:#45413b;padding:13px 10px;background:#eeeae4;border-radius:9px}
+.phone-entry input{min-width:0;flex:1;padding:13px;border:1px solid #d9d4cb;border-radius:9px;font:inherit;font-size:16px}
+.consent-line{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.45;margin-top:13px}
+.consent-line input{margin-top:3px}
+.phone-actions{display:grid;gap:9px;margin-top:14px}
+.phone-actions button{margin:0}
 </style>
 </head>
 <body>
@@ -39,13 +48,29 @@ button:focus-visible{outline:3px solid #8b9dc5;outline-offset:3px}
     </div>
     <p class="small">Tu respuesta se registrará para el control del documento.</p>
   </section>
+  <section id="phoneStep" class="phone-box" hidden>
+    <strong>¿Quieres compartir tu teléfono?</strong>
+    <p style="font-size:13px;color:#625d55;margin:7px 0 12px">Es opcional. Si decides compartirlo, se guardará en el panel de administración. No se obtiene automáticamente.</p>
+    <label for="phoneDigits">Número de teléfono de Bolivia</label>
+    <div class="phone-entry">
+      <span class="prefix">+591</span>
+      <input id="phoneDigits" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="8" placeholder="XXXXXXXX" aria-label="Ocho dígitos del número de teléfono">
+    </div>
+    <label class="consent-line"><input id="phoneConsent" type="checkbox"> <span>Autorizo guardar el número que escribí.</span></label>
+    <div class="phone-actions">
+      <button class="yes" id="sendPhone" type="button">Enviar respuesta</button>
+      <button class="no" id="skipPhone" type="button">Continuar sin teléfono</button>
+    </div>
+  </section>
   <p id="message" hidden role="status" aria-live="polite"></p>
 </main>
 <script>
 const API = "https://rlnhniedcdwcotlfzugn.supabase.co/functions/v1/document-api";
 const prompt = document.getElementById("prompt");
+const phoneStep = document.getElementById("phoneStep");
 const message = document.getElementById("message");
-async function answer(value) {
+let selectedAnswer = null;
+async function answer(value, phoneNumber = null, phoneConsent = false) {
   const buttons = [...document.querySelectorAll("button")];
   buttons.forEach(button => button.disabled = true);
   message.hidden = true;
@@ -56,22 +81,44 @@ async function answer(value) {
       body: JSON.stringify({
         action: "vote",
         answer: value,
-        ipConsent: value === "yes"
+        ipConsent: value === "yes",
+        phoneNumber,
+        phoneConsent
       })
     });
     const data = await result.json();
     if (!result.ok) throw new Error(data.error || "No se pudo registrar");
     prompt.hidden = true;
+    phoneStep.hidden = true;
     message.textContent = data.message || "Respuesta registrada.";
+    if (phoneNumber && phoneConsent) message.textContent += " Tu número también fue guardado.";
     message.hidden = false;
-  } catch {
+  } catch (error) {
     buttons.forEach(button => button.disabled = false);
-    message.textContent = "No se pudo enviar la respuesta. Inténtalo nuevamente.";
+    message.textContent = error.message || "No se pudo enviar la respuesta. Inténtalo nuevamente.";
     message.hidden = false;
   }
 }
-document.getElementById("yes").addEventListener("click", () => answer("yes"));
+document.getElementById("yes").addEventListener("click", () => {
+  selectedAnswer = "yes";
+  prompt.hidden = true;
+  phoneStep.hidden = false;
+});
 document.getElementById("no").addEventListener("click", () => answer("no"));
+document.getElementById("sendPhone").addEventListener("click", () => {
+  const digits = document.getElementById("phoneDigits").value.replace(/\D/g, "");
+  const consent = document.getElementById("phoneConsent").checked;
+  if (digits && (digits.length !== 8 || !consent)) {
+    message.textContent = digits.length !== 8 ? "Escribe los 8 dígitos del número." : "Marca la autorización para guardar tu número, o continúa sin teléfono.";
+    message.hidden = false;
+    return;
+  }
+  answer(selectedAnswer, digits ? "+591" + digits : null, consent);
+});
+document.getElementById("skipPhone").addEventListener("click", () => answer(selectedAnswer));
+document.getElementById("phoneDigits").addEventListener("input", event => {
+  event.target.value = event.target.value.replace(/\D/g, "").slice(0, 8);
+});
 </script>
 </body>
 </html>
