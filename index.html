@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f1eb">
+<title>Documento</title>
+<style>
+:root{color-scheme:light;--ink:#252525;--muted:#686868;--paper:#fff;--bg:#f4f1eb;--line:#e7e2d9;--accent:#343434}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,560px)}.sheet{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(24px,6vw,42px);box-shadow:0 14px 40px #322b1c12}
+.top{display:flex;align-items:center;gap:12px;padding-bottom:22px;border-bottom:1px solid var(--line)}.pdf{width:44px;height:52px;border-radius:9px;background:#f8e9e7;color:#b43d35;display:grid;place-items:center;font-weight:800;font-size:13px}
+h1{font-size:25px;line-height:1.2;margin:28px 0 8px}p{color:var(--muted);margin:8px 0}.notice{margin:22px 0;padding:14px 16px;background:#f7f6f3;border:1px solid var(--line);border-radius:12px;font-size:14px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}button{border:0;border-radius:10px;padding:13px 18px;font:600 15px system-ui;cursor:pointer}.accept{background:#252525;color:#fff}.reject{background:#eeeae4;color:#292929}button:focus-visible{outline:3px solid #8b9dc5;outline-offset:3px}.status{margin-top:18px;font-size:14px;color:var(--muted)}.doc{display:none;margin-top:26px;border-top:1px solid var(--line);padding-top:22px}.doc.show{display:block}.doc h2{font-size:18px}.foot{text-align:center;font-size:12px;color:#777;margin-top:18px}
+@media(max-width:420px){.actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<section class="sheet" aria-labelledby="title">
+<header class="top"><div class="pdf" aria-hidden="true">PDF</div><div><strong>Documento</strong><div style="font-size:13px;color:#777">Vista previa del documento</div></div></header>
+<h1 id="title">Documento disponible</h1>
+<p>Antes de continuar, elige si deseas abrir la vista previa.</p>
+<div class="notice"><strong>Privacidad:</strong> esta página de demostración no recopila ni envía tu dirección IP, ubicación, correo, teléfono ni datos del dispositivo. La elección solo controla si se muestra la vista previa.</div>
+<div class="actions"><button class="accept" id="accept" type="button">Aceptar</button><button class="reject" id="reject" type="button">Rechazar</button></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<article class="doc" id="doc"><h2>Vista previa</h2><p>La vista previa de este documento está lista. Este sitio es una plantilla de demostración; todavía no contiene un archivo PDF adjunto.</p></article>
+</section>
+<div class="foot">Página de demostración · Sin seguimiento ni recopilación de datos</div>
+</main>
+<script>
+const doc=document.getElementById('doc'),status=document.getElementById('status');
+document.getElementById('accept').addEventListener('click',()=>{doc.classList.add('show');status.textContent='Has aceptado abrir la vista previa.';});
+document.getElementById('reject').addEventListener('click',()=>{doc.classList.remove('show');status.textContent='Has rechazado abrir la vista previa. No se ha recopilado información.';});
+</script>
+</body>
+</html>
