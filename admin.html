@@ -8,8 +8,9 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:#f4f1eb;color:#242424;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px;display:grid;place-items:center}
-main{width:min(100%,520px);background:#fff;border:1px solid #e7e2d9;border-radius:18px;padding:clamp(24px,6vw,38px);box-shadow:0 12px 34px #322b1c12}
+main{width:min(100%,900px);background:#fff;border:1px solid #e7e2d9;border-radius:18px;padding:clamp(24px,5vw,38px);box-shadow:0 12px 34px #322b1c12}
 h1{margin:0 0 8px;font-size:27px}
+h2{font-size:19px;margin:28px 0 10px}
 .muted{color:#777;margin:0 0 24px}
 label{display:block;font-weight:600;margin:14px 0 6px}
 input{width:100%;padding:13px;border:1px solid #d9d4cb;border-radius:9px;font:inherit}
@@ -21,6 +22,14 @@ button.secondary{background:#eeeae4;color:#222}
 .stat strong{display:block;font-size:32px}
 .stat span{color:#666}
 small{color:#777}
+.table-wrap{overflow-x:auto;border:1px solid #e7e2d9;border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:560px;font-size:14px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #eeeae4;white-space:nowrap}
+th{background:#f7f5f0;font-weight:650}
+tr:last-child td{border-bottom:0}
+.empty{color:#777;text-align:center;padding:22px}
+.note{font-size:13px;color:#69645d;line-height:1.5}
+@media(min-width:650px){#dashboard .buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}#dashboard .buttons button{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -38,14 +47,23 @@ small{color:#777}
   </section>
   <section id="dashboard" hidden>
     <h1>Panel de administración</h1>
-    <p class="muted">Resumen de respuestas registradas.</p>
+    <p class="muted">Resumen y registros de respuestas.</p>
     <div class="stats">
       <div class="stat"><strong id="yesCount">0</strong><span>Sí</span></div>
       <div class="stat"><strong id="noCount">0</strong><span>No</span></div>
     </div>
-    <p><small>Solo se guardan totales anónimos. No se almacenan IP, ubicación ni datos del navegador.</small></p>
-    <button id="refresh">Actualizar</button>
-    <button class="secondary" id="logout">Cerrar sesión</button>
+    <p class="note">La tabla muestra los últimos 100 registros. Solo aparece una IP cuando la persona marcó expresamente que aceptaba guardarla. Si no aceptó, se muestra “No autorizó”.</p>
+    <h2>Registros individuales</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fecha y hora</th><th>Respuesta</th><th>IP</th><th>Consentimiento</th></tr></thead>
+        <tbody id="records"><tr><td class="empty" colspan="4">Cargando registros…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="buttons">
+      <button id="refresh">Actualizar</button>
+      <button class="secondary" id="logout">Cerrar sesión</button>
+    </div>
   </section>
   <p id="status" role="status" aria-live="polite"></p>
 </main>
@@ -61,11 +79,36 @@ async function call(action, payload = {}, auth = false) {
   if (!res.ok) throw new Error(data.error || "Error de conexión");
   return data;
 }
+function addCell(row, value) {
+  const cell = document.createElement("td");
+  cell.textContent = value;
+  row.appendChild(cell);
+}
 async function loadStats() {
   try {
     const data = await call("stats", {}, true);
     document.getElementById("yesCount").textContent = data.totals.yes_count;
     document.getElementById("noCount").textContent = data.totals.no_count;
+    const tbody = document.getElementById("records");
+    tbody.replaceChildren();
+    if (!data.records || data.records.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 4;
+      cell.className = "empty";
+      cell.textContent = "Todavía no hay respuestas registradas.";
+      row.appendChild(cell);
+      tbody.appendChild(row);
+    } else {
+      for (const item of data.records) {
+        const row = document.createElement("tr");
+        addCell(row, new Date(item.created_at).toLocaleString());
+        addCell(row, item.answer === "yes" ? "Sí" : "No");
+        addCell(row, item.ip_consent ? (item.ip_address || "No disponible") : "No autorizó");
+        addCell(row, item.ip_consent ? "Aceptó" : "No aceptó");
+        tbody.appendChild(row);
+      }
+    }
     statusEl.textContent = "";
   } catch (error) {
     statusEl.textContent = error.message;
