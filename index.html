@@ -11,29 +11,33 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;back
 main{width:min(100%,500px);padding:clamp(26px,7vw,42px);background:#fff;border:1px solid #e7e2d9;border-radius:18px;box-shadow:0 12px 34px #322b1c12}
 h1{font-size:clamp(27px,6vw,34px);line-height:1.2;margin:0 0 18px;text-align:center}
 p{line-height:1.55}
-.notice{background:#f7f5f0;border:1px solid #e7e2d9;border-radius:12px;padding:16px;margin:18px 0}
-.notice strong{display:block;margin-bottom:6px}
-.consent{display:flex;gap:11px;align-items:flex-start;line-height:1.45;margin:16px 0}
-.consent input{width:19px;height:19px;flex:0 0 auto;margin-top:2px;accent-color:#252525}
+.notice{background:#f7f5f0;border:1px solid #e7e2d9;border-radius:12px;padding:15px;margin:18px 0;font-size:14px;color:#514c45}
+.notice strong{display:block;margin-bottom:6px;color:#252525}
 .actions{display:grid;gap:12px;margin-top:20px}
 button{width:100%;border:0;border-radius:10px;padding:15px 20px;font:600 17px system-ui;cursor:pointer}
 .yes{background:#252525;color:#fff}
 .no{background:#eeeae4;color:#292929}
 button:disabled{opacity:.6;cursor:wait}
 button:focus-visible{outline:3px solid #8b9dc5;outline-offset:3px}
-#message{margin:18px 0 0;text-align:center;font-size:16px}
-.small{font-size:13px;color:#69645d}
+#message{margin:18px 0 0;text-align:center;font-size:15px;line-height:1.55}
+.small{font-size:12px;color:#69645d;text-align:center;margin-top:16px}
 </style>
 </head>
 <body>
 <main>
   <section id="prompt">
     <h1>Documento disponible</h1>
+    <div class="notice">
+      <strong>Antes de elegir</strong>
+      Si pulsas «Sí», autorizas guardar tu dirección IP y enviarla a <b>ipwho.is</b>, un servicio externo, para estimar tu país, departamento o región, ciudad y proveedor de Internet. La ubicación es aproximada y puede no ser exacta. No se consultan coordenadas precisas ni datos de tu dispositivo.
+      <br><br>
+      Si pulsas «No», tu IP no se guardará ni se consultará.
+    </div>
     <div class="actions">
       <button class="yes" id="yes" type="button">Sí</button>
       <button class="no" id="no" type="button">No</button>
     </div>
-    <p class="small" style="font-size:11px;text-align:center;margin-top:80px;color:#66615b">Al pulsar Sí, autorizas el registro de tu IP.</p>
+    <p class="small">Tu respuesta se registrará para el control del documento.</p>
   </section>
   <p id="message" hidden role="status" aria-live="polite"></p>
 </main>
@@ -44,6 +48,7 @@ const message = document.getElementById("message");
 async function answer(value) {
   const buttons = [...document.querySelectorAll("button")];
   buttons.forEach(button => button.disabled = true);
+  message.hidden = true;
   try {
     const result = await fetch(API, {
       method: "POST",
