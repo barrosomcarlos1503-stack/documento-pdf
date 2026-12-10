@@ -107,9 +107,9 @@ document.getElementById("sendPhone").addEventListener("click", () => {
   const raw = document.getElementById("phoneDigits").value.trim();
   const phone = raw ? "+" + raw.replace(/[^0-9]/g, "") : "";
   const consent = document.getElementById("phoneConsent").checked;
-  if (phone && (!/^\+[1-9][0-9]{7,14}$/.test(phone) || !consent)) {
-    message.textContent = !/^\+[1-9][0-9]{7,14}$/.test(phone)
-      ? "Escribe un número válido con + y el código de tu país (entre 8 y 15 dígitos)."
+  if (phone && (!/^\+[1-9][0-9]{6,14}$/.test(phone) || !consent)) {
+    message.textContent = !/^\+[1-9][0-9]{6,14}$/.test(phone)
+      ? "Escribe un número válido con + y el código de tu país (entre 7 y 15 dígitos)."
       : "Marca la autorización para guardar tu número, o continúa sin teléfono.";
     message.hidden = false;
     return;
