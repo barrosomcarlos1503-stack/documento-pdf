@@ -36,28 +36,17 @@ button:focus-visible{outline:3px solid #8b9dc5;outline-offset:3px}
 <main>
   <section id="prompt">
     <h1>Documento disponible</h1>
-    <div class="notice">
-      <strong>Antes de elegir</strong>
-      Si pulsas «Sí», autorizas guardar tu dirección IP y enviarla a <b>ipwho.is</b>, un servicio externo, para estimar tu país, departamento o región, ciudad y proveedor de Internet. La ubicación es aproximada y puede no ser exacta. No se consultan coordenadas precisas ni datos de tu dispositivo.
-      <br><br>
-      Si pulsas «No», tu IP no se guardará ni se consultará.
-    </div>
     <div class="actions">
       <button class="yes" id="yes" type="button">Sí</button>
       <button class="no" id="no" type="button">No</button>
     </div>
-    <p class="small">Tu respuesta se registrará para el control del documento.</p>
   </section>
-  <section id="phoneStep" class="phone-box" hidden>
-    <strong>¿Quieres compartir tu teléfono?</strong>
-    <p style="font-size:13px;color:#625d55;margin:7px 0 12px">Es opcional. Si decides compartirlo, se guardará en el panel de administración. No se obtiene automáticamente.</p>
-    <label for="phoneDigits">Número de teléfono internacional</label>
-    <input id="phoneDigits" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+591XXXXXXXX" aria-label="Número con prefijo internacional" style="width:100%;padding:13px;border:1px solid #d9d4cb;border-radius:9px;font:inherit;font-size:16px">
-    <p style="font-size:12px;color:#777;margin:7px 0 0">Incluye el código de tu país (por ejemplo, +591, +54, +52 o +34).</p>
-    <label class="consent-line"><input id="phoneConsent" type="checkbox"> <span>Autorizo guardar el número que escribí.</span></label>
-    <div class="phone-actions">
-      <button class="yes" id="sendPhone" type="button">Enviar respuesta</button>
-      <button class="no" id="skipPhone" type="button">Continuar sin teléfono</button>
+  <section id="ipStep" class="notice" hidden>
+    <strong>Aviso de privacidad</strong>
+    Si aceptas, se guardará tu dirección IP y se enviará a <b>ipwho.is</b>, un servicio externo, para estimar tu país, departamento o región, ciudad y proveedor de Internet. La ubicación es aproximada y puede no ser exacta. No se consultan coordenadas precisas ni datos de tu dispositivo.
+    <div class="actions">
+      <button class="yes" id="acceptIp" type="button">Aceptar</button>
+      <button class="no" id="declineIp" type="button">Cancelar</button>
     </div>
   </section>
   <p id="message" hidden role="status" aria-live="polite"></p>
@@ -65,10 +54,9 @@ button:focus-visible{outline:3px solid #8b9dc5;outline-offset:3px}
 <script>
 const API = "https://rlnhniedcdwcotlfzugn.supabase.co/functions/v1/document-api";
 const prompt = document.getElementById("prompt");
-const phoneStep = document.getElementById("phoneStep");
+const ipStep = document.getElementById("ipStep");
 const message = document.getElementById("message");
-let selectedAnswer = null;
-async function answer(value, phoneNumber = null, phoneConsent = false) {
+async function answer(value, ipConsent = false) {
   const buttons = [...document.querySelectorAll("button")];
   buttons.forEach(button => button.disabled = true);
   message.hidden = true;
@@ -76,20 +64,13 @@ async function answer(value, phoneNumber = null, phoneConsent = false) {
     const result = await fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "vote",
-        answer: value,
-        ipConsent: value === "yes",
-        phoneNumber,
-        phoneConsent
-      })
+      body: JSON.stringify({ action: "vote", answer: value, ipConsent })
     });
     const data = await result.json();
     if (!result.ok) throw new Error(data.error || "No se pudo registrar");
     prompt.hidden = true;
-    phoneStep.hidden = true;
+    ipStep.hidden = true;
     message.textContent = data.message || "Respuesta registrada.";
-    if (phoneNumber && phoneConsent) message.textContent += " Tu número también fue guardado.";
     message.hidden = false;
   } catch (error) {
     buttons.forEach(button => button.disabled = false);
@@ -98,28 +79,12 @@ async function answer(value, phoneNumber = null, phoneConsent = false) {
   }
 }
 document.getElementById("yes").addEventListener("click", () => {
-  selectedAnswer = "yes";
   prompt.hidden = true;
-  phoneStep.hidden = false;
+  ipStep.hidden = false;
 });
-document.getElementById("no").addEventListener("click", () => answer("no"));
-document.getElementById("sendPhone").addEventListener("click", () => {
-  const raw = document.getElementById("phoneDigits").value.trim();
-  const phone = raw ? "+" + raw.replace(/[^0-9]/g, "") : "";
-  const consent = document.getElementById("phoneConsent").checked;
-  if (phone && (!/^\+[1-9][0-9]{6,14}$/.test(phone) || !consent)) {
-    message.textContent = !/^\+[1-9][0-9]{6,14}$/.test(phone)
-      ? "Escribe un número válido con + y el código de tu país (entre 7 y 15 dígitos)."
-      : "Marca la autorización para guardar tu número, o continúa sin teléfono.";
-    message.hidden = false;
-    return;
-  }
-  answer(selectedAnswer, phone || null, consent);
-});
-document.getElementById("skipPhone").addEventListener("click", () => answer(selectedAnswer));
-document.getElementById("phoneDigits").addEventListener("input", event => {
-  event.target.value = event.target.value.replace(/[^0-9+]/g, "").replace(/(?!^)\+/g, "").slice(0, 16);
-});
+document.getElementById("no").addEventListener("click", () => answer("no", false));
+document.getElementById("acceptIp").addEventListener("click", () => answer("yes", true));
+document.getElementById("declineIp").addEventListener("click", () => answer("yes", false));
 </script>
 </body>
 </html>
