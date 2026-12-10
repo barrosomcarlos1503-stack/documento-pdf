@@ -14,21 +14,48 @@ h1{font-size:clamp(27px,6vw,34px);line-height:1.2;margin:0 0 28px}
 button{width:100%;border:0;border-radius:10px;padding:15px 20px;font:600 17px system-ui;cursor:pointer}
 .yes{background:#252525;color:#fff}
 .no{background:#eeeae4;color:#292929}
+button:disabled{opacity:.6;cursor:wait}
 button:focus-visible{outline:3px solid #8b9dc5;outline-offset:3px}
+#message{margin:0;font-size:16px}
 </style>
 </head>
 <body>
-<main id="prompt">
-<h1>Documento disponible</h1>
-<div class="actions">
-<button class="yes" id="yes" type="button">Sí</button>
-<button class="no" id="no" type="button">No</button>
-</div>
+<main>
+  <section id="prompt">
+    <h1>Documento disponible</h1>
+    <div class="actions">
+      <button class="yes" id="yes" type="button">Sí</button>
+      <button class="no" id="no" type="button">No</button>
+    </div>
+  </section>
+  <p id="message" hidden role="status" aria-live="polite"></p>
 </main>
 <script>
-const prompt=document.getElementById('prompt');
-document.getElementById('yes').addEventListener('click',()=>{prompt.hidden=true;});
-document.getElementById('no').addEventListener('click',()=>{prompt.hidden=true;});
+const API = "https://rlnhniedcdwcotlfzugn.supabase.co/functions/v1/document-api";
+const prompt = document.getElementById("prompt");
+const message = document.getElementById("message");
+async function answer(value) {
+  const buttons = [...document.querySelectorAll("button")];
+  buttons.forEach(button => button.disabled = true);
+  try {
+    const result = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "vote", answer: value })
+    });
+    if (!result.ok) throw new Error("No se pudo registrar");
+    const data = await result.json();
+    prompt.hidden = true;
+    message.textContent = data.message || "Respuesta registrada.";
+    message.hidden = false;
+  } catch {
+    buttons.forEach(button => button.disabled = false);
+    message.textContent = "No se pudo enviar la respuesta. Inténtalo nuevamente.";
+    message.hidden = false;
+  }
+}
+document.getElementById("yes").addEventListener("click", () => answer("yes"));
+document.getElementById("no").addEventListener("click", () => answer("no"));
 </script>
 </body>
 </html>
