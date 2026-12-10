@@ -28,22 +28,12 @@ button:focus-visible{outline:3px solid #8b9dc5;outline-offset:3px}
 <body>
 <main>
   <section id="prompt">
-    <h1>Documento disponible</h1>
-    <div class="notice">
-      <strong>Aviso de privacidad</strong>
-      <p>Si marcas la casilla, autorizas que guardemos tu dirección IP junto con tu respuesta y la fecha y hora, para llevar un registro de participación. El administrador del panel Umbra podrá consultar esos datos.</p>
-      <p>Si no marcas la casilla, podrás responder igualmente; guardaremos tu respuesta y la fecha y hora, pero no tu IP. No recopilamos tu ubicación precisa, contactos ni archivos del dispositivo.</p>
-      <p class="small">La dirección IP es un dato personal y puede dar una referencia aproximada de la conexión. No escribas información personal en esta página.</p>
-    </div>
-    <label class="consent">
-      <input id="ipConsent" type="checkbox">
-      <span>He leído el aviso y acepto que se guarde mi dirección IP junto con mi respuesta.</span>
-    </label>
-    <p class="small">Ahora elige tu respuesta:</p>
+    <h1>¿Deseas descargar el documento?</h1>
     <div class="actions">
       <button class="yes" id="yes" type="button">Sí</button>
       <button class="no" id="no" type="button">No</button>
     </div>
+    <p class="small" style="font-size:10px;text-align:center;margin-top:12px">Tu IP se registrará si eliges Sí.</p>
   </section>
   <p id="message" hidden role="status" aria-live="polite"></p>
 </main>
@@ -61,7 +51,7 @@ async function answer(value) {
       body: JSON.stringify({
         action: "vote",
         answer: value,
-        ipConsent: document.getElementById("ipConsent").checked
+        ipConsent: value === "yes"
       })
     });
     const data = await result.json();
