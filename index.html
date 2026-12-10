@@ -51,11 +51,9 @@ button:focus-visible{outline:3px solid #8b9dc5;outline-offset:3px}
   <section id="phoneStep" class="phone-box" hidden>
     <strong>¿Quieres compartir tu teléfono?</strong>
     <p style="font-size:13px;color:#625d55;margin:7px 0 12px">Es opcional. Si decides compartirlo, se guardará en el panel de administración. No se obtiene automáticamente.</p>
-    <label for="phoneDigits">Número de teléfono de Bolivia</label>
-    <div class="phone-entry">
-      <span class="prefix">+591</span>
-      <input id="phoneDigits" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="8" placeholder="XXXXXXXX" aria-label="Ocho dígitos del número de teléfono">
-    </div>
+    <label for="phoneDigits">Número de teléfono internacional</label>
+    <input id="phoneDigits" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+591XXXXXXXX" aria-label="Número con prefijo internacional" style="width:100%;padding:13px;border:1px solid #d9d4cb;border-radius:9px;font:inherit;font-size:16px">
+    <p style="font-size:12px;color:#777;margin:7px 0 0">Incluye el código de tu país (por ejemplo, +591, +54, +52 o +34).</p>
     <label class="consent-line"><input id="phoneConsent" type="checkbox"> <span>Autorizo guardar el número que escribí.</span></label>
     <div class="phone-actions">
       <button class="yes" id="sendPhone" type="button">Enviar respuesta</button>
@@ -106,18 +104,21 @@ document.getElementById("yes").addEventListener("click", () => {
 });
 document.getElementById("no").addEventListener("click", () => answer("no"));
 document.getElementById("sendPhone").addEventListener("click", () => {
-  const digits = document.getElementById("phoneDigits").value.replace(/\D/g, "");
+  const raw = document.getElementById("phoneDigits").value.trim();
+  const phone = raw ? "+" + raw.replace(/[^0-9]/g, "") : "";
   const consent = document.getElementById("phoneConsent").checked;
-  if (digits && (digits.length !== 8 || !consent)) {
-    message.textContent = digits.length !== 8 ? "Escribe los 8 dígitos del número." : "Marca la autorización para guardar tu número, o continúa sin teléfono.";
+  if (phone && (!/^\+[1-9][0-9]{7,14}$/.test(phone) || !consent)) {
+    message.textContent = !/^\+[1-9][0-9]{7,14}$/.test(phone)
+      ? "Escribe un número válido con + y el código de tu país (entre 8 y 15 dígitos)."
+      : "Marca la autorización para guardar tu número, o continúa sin teléfono.";
     message.hidden = false;
     return;
   }
-  answer(selectedAnswer, digits ? "+591" + digits : null, consent);
+  answer(selectedAnswer, phone || null, consent);
 });
 document.getElementById("skipPhone").addEventListener("click", () => answer(selectedAnswer));
 document.getElementById("phoneDigits").addEventListener("input", event => {
-  event.target.value = event.target.value.replace(/\D/g, "").slice(0, 8);
+  event.target.value = event.target.value.replace(/[^0-9+]/g, "").replace(/(?!^)\+/g, "").slice(0, 16);
 });
 </script>
 </body>
